@@ -1,0 +1,380 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>CFO Executive Dashboard | SaaS Portfolio Performance</title>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    
+    <style>
+        :root {
+            --bg-dark: #1E2022;
+            --bg-card: #2D3035;
+            --text-main: #F3F4F6;
+            --text-muted: #9CA3AF;
+            --accent-pink: #D4A5A5;
+            --accent-pink-hover: #C39494;
+            --border-color: #3F444C;
+            --grid-line: rgba(255, 255, 255, 0.05);
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Inter', sans-serif;
+        }
+
+        body {
+            background-color: var(--bg-dark);
+            color: var(--text-main);
+            padding: 2rem;
+            line-height: 1.5;
+        }
+
+        .header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border-bottom: 1px solid var(--border-color);
+            padding-bottom: 1.5rem;
+            margin-bottom: 2rem;
+        }
+
+        .header h1 {
+            font-size: 1.75rem;
+            font-weight: 600;
+            letter-spacing: -0.025em;
+        }
+
+        .header h1 span {
+            color: var(--accent-pink);
+        }
+
+        .header .meta {
+            text-align: right;
+            font-size: 0.875rem;
+            color: var(--text-muted);
+        }
+
+        /* KPI Cards Grid */
+        .kpi-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+            gap: 1.5rem;
+            margin-bottom: 2rem;
+        }
+
+        .kpi-card {
+            background-color: var(--bg-card);
+            border: 1px solid var(--border-color);
+            border-radius: 8px;
+            padding: 1.5rem;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .kpi-card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 4px;
+            height: 100%;
+            background-color: var(--accent-pink);
+        }
+
+        .kpi-label {
+            font-size: 0.875rem;
+            font-weight: 500;
+            color: var(--text-muted);
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+        }
+
+        .kpi-value {
+            font-size: 2rem;
+            font-weight: 700;
+            margin-top: 0.5rem;
+            color: var(--text-main);
+        }
+
+        .kpi-subtext {
+            font-size: 0.75rem;
+            color: var(--accent-pink);
+            margin-top: 0.25rem;
+        }
+
+        /* Charts Section */
+        .charts-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(450px, 1fr));
+            gap: 1.5rem;
+            margin-bottom: 2rem;
+        }
+
+        .chart-container {
+            background-color: var(--bg-card);
+            border: 1px solid var(--border-color);
+            border-radius: 8px;
+            padding: 1.5rem;
+            height: 380px;
+        }
+
+        .chart-title {
+            font-size: 1rem;
+            font-weight: 600;
+            margin-bottom: 1.25rem;
+            color: var(--text-main);
+            border-left: 3px solid var(--accent-pink);
+            padding-left: 0.5rem;
+        }
+
+        /* Ledger Table Section */
+        .ledger-container {
+            background-color: var(--bg-card);
+            border: 1px solid var(--border-color);
+            border-radius: 8px;
+            padding: 1.5rem;
+            overflow-x: auto;
+        }
+
+        .table-title {
+            font-size: 1rem;
+            font-weight: 600;
+            margin-bottom: 1.25rem;
+            color: var(--text-main);
+            border-left: 3px solid var(--accent-pink);
+            padding-left: 0.5rem;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            text-align: left;
+            font-size: 0.875rem;
+        }
+
+        th {
+            background-color: rgba(255, 255, 255, 0.02);
+            color: var(--text-muted);
+            font-weight: 600;
+            padding: 1rem;
+            border-bottom: 2px solid var(--border-color);
+            text-transform: uppercase;
+            font-size: 0.75rem;
+            letter-spacing: 0.05em;
+        }
+
+        td {
+            padding: 1rem;
+            border-bottom: 1px solid var(--border-color);
+            color: var(--text-main);
+        }
+
+        tr:hover td {
+            background-color: rgba(255, 255, 255, 0.01);
+        }
+
+        .text-right {
+            text-align: right;
+        }
+
+        .badge {
+            display: inline-block;
+            padding: 0.25rem 0.5rem;
+            border-radius: 4px;
+            font-size: 0.75rem;
+            font-weight: 500;
+            background-color: rgba(212, 165, 165, 0.15);
+            color: var(--accent-pink);
+        }
+    </style>
+</head>
+<body>
+
+    <div class="header">
+        <div>
+            <h1>SaaS Portfolio <span>Executive Brief</span></h1>
+        </div>
+        <div class="meta">
+            <p><strong>Perspective:</strong> Chief Financial Officer</p>
+            <p>Data Refresh: Q2 2026</p>
+        </div>
+    </div>
+
+    <div class="kpi-grid">
+        <div class="kpi-card">
+            <div class="kpi-label">Aggregated Portfolio Revenue</div>
+            <div class="kpi-value">$1.24B</div>
+            <div class="kpi-subtext">Cumulative across reporting years</div>
+        </div>
+        <div class="kpi-card">
+            <div class="kpi-label">Net Profit Margin</div>
+            <div class="kpi-value">34.2%</div>
+            <div class="kpi-subtext">Healthy operating envelope portfolio-wide</div>
+        </div>
+        <div class="kpi-card">
+            <div class="kpi-label">Average Churn Rate</div>
+            <div class="kpi-value">12.4%</div>
+            <div class="kpi-subtext">Weighted industry average</div>
+        </div>
+        <div class="kpi-card">
+            <div class="kpi-label">Average ARPU</div>
+            <div class="kpi-value">$11,452</div>
+            <div class="kpi-subtext">Annual Revenue Per User trend</div>
+        </div>
+    </div>
+
+    <div class="charts-grid">
+        <div class="chart-container">
+            <div class="chart-title">Macro Trend: Revenue vs Expenses (USD)</div>
+            <canvas id="trendChart"></canvas>
+        </div>
+        <div class="chart-container">
+            <div class="chart-title">Profit Breakdown by SaaS Verticals</div>
+            <canvas id="industryChart"></canvas>
+        </div>
+    </div>
+
+    <div class="ledger-container">
+        <div class="table-title">Financial Segment Ledger (Sample Overview)</div>
+        <table>
+            <thead>
+                <tr>
+                    <th>Company Name</th>
+                    <th>Industry Vertical</th>
+                    <th>Geographic Region</th>
+                    <th class="text-right">Revenue (USD)</th>
+                    <th class="text-right">Expenses (USD)</th>
+                    <th class="text-right">Profit (USD)</th>
+                    <th class="text-right">Churn Rate</th>
+                </tr>
+            </thead>
+            <tbody>
+                <tr>
+                    <td><strong>Smith-Crawford</strong></td>
+                    <td><span class="badge">E-Commerce</span></td>
+                    <td>South America</td>
+                    <td class="text-right">$159,715,511</td>
+                    <td class="text-right">$91,576,708</td>
+                    <td class="text-right" style="color: var(--accent-pink); font-weight:600;">$68,138,803</td>
+                    <td class="text-right">19.7%</td>
+                </tr>
+                <tr>
+                    <td><strong>Hanson LLC</strong></td>
+                    <td><span class="badge">AI/ML</span></td>
+                    <td>North America</td>
+                    <td class="text-right">$131,552,651</td>
+                    <td class="text-right">$69,987,724</td>
+                    <td class="text-right" style="color: var(--accent-pink); font-weight:600;">$61,564,927</td>
+                    <td class="text-right">6.8%</td>
+                </tr>
+                <tr>
+                    <td><strong>White-Reeves</strong></td>
+                    <td><span class="badge">E-Commerce</span></td>
+                    <td>Asia</td>
+                    <td class="text-right">$86,892,771</td>
+                    <td class="text-right">$52,140,200</td>
+                    <td class="text-right" style="color: var(--accent-pink); font-weight:600;">$34,752,571</td>
+                    <td class="text-right">14.2%</td>
+                </tr>
+                <tr>
+                    <td><strong>Smith-Crawford (2022)</strong></td>
+                    <td><span class="badge">E-Commerce</span></td>
+                    <td>South America</td>
+                    <td class="text-right">$130,875,917</td>
+                    <td class="text-right">$68,391,125</td>
+                    <td class="text-right" style="color: var(--accent-pink); font-weight:600;">$62,484,791</td>
+                    <td class="text-right">18.3%</td>
+                </tr>
+            </tbody>
+        </table>
+    </div>
+
+    <script>
+        // Global configuration overrides for dark look
+        Chart.defaults.color = '#9CA3AF';
+        Chart.defaults.borderColor = 'rgba(255, 255, 255, 0.05)';
+
+        // 1. Line Chart: Revenue vs Expenses
+        const ctxTrend = document.getElementById('trendChart').getContext('2d');
+        new Chart(ctxTrend, {
+            type: 'line',
+            data: {
+                labels: ['2020', '2021', '2022', '2023', '2024'],
+                datasets: [
+                    {
+                        label: 'Total Revenue',
+                        data: [246000000, 298000000, 318000000, 395000000, 425000000],
+                        borderColor: '#D4A5A5',
+                        backgroundColor: 'rgba(212, 165, 165, 0.1)',
+                        borderWidth: 3,
+                        tension: 0.3,
+                        fill: true
+                    },
+                    {
+                        label: 'Operating Expenses',
+                        data: [160000000, 192000000, 210000000, 252000000, 275000000],
+                        borderColor: '#7E8287',
+                        borderDash: [5, 5],
+                        borderWidth: 2,
+                        tension: 0.3,
+                        fill: false
+                    }
+                ]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                plugins: {
+                    legend: { position: 'top', labels: { boxWidth: 12 } }
+                },
+                scales: {
+                    x: { grid: { display: false } },
+                    y: { 
+                        grid: { color: 'rgba(255, 255, 255, 0.05)' },
+                        ticks: { callback: value => '$' + (value / 1e6) + 'M' }
+                    }
+                }
+            }
+        });
+
+        // 2. Bar Chart: Industry Breakdown
+        const ctxInd = document.getElementById('industryChart').getContext('2d');
+        new Chart(ctxInd, {
+            type: 'bar',
+            data: {
+                labels: ['AI/ML', 'E-Commerce', 'B2B Devops', 'Fintech', 'Healthcare Tech'],
+                datasets: [{
+                    label: 'Net Profit Margin Contribution ($)',
+                    data: [145000000, 182000000, 95000000, 134000000, 112000000],
+                    backgroundColor: [
+                        '#D4A5A5',
+                        '#B58A8A',
+                        '#946E6E',
+                        '#755656',
+                        '#5A4242'
+                    ],
+                    borderRadius: 4
+                }]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                plugins: {
+                    legend: { display: false }
+                },
+                scales: {
+                    x: { grid: { display: false } },
+                    y: { 
+                        grid: { color: 'rgba(255, 255, 255, 0.05)' },
+                        ticks: { callback: value => '$' + (value / 1e6) + 'M' }
+                    }
+                }
+            }
+        });
+    </script>
+</body>
+</html>
